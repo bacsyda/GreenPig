@@ -262,11 +262,13 @@ fun MainScreen(vm: GoalsVM, onAdjust: () -> Unit, onHistory: () -> Unit, onAdd: 
             if (tab == 0) ActiveList(vm, Modifier.weight(1f), onEdit) { completing = it }
             else DoneList(vm, Modifier.weight(1f))
         }
-        GradButton(
-            "＋ Thêm mục tiêu",
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp, 0.dp, 20.dp, 24.dp).fillMaxWidth(),
-            onClick = onAdd,
-        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 24.dp)
+                .shadow(8.dp, CircleShape).size(60.dp).clip(CircleShape).background(TealBrush)
+                .clickable(role = Role.Button, onClick = onAdd)
+                .semantics { contentDescription = "Thêm mục tiêu" },
+            contentAlignment = Alignment.Center,
+        ) { Text("+", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light) }
     }
     completing?.let { CompleteDialog(vm, it) { completing = null } }
 }
