@@ -189,23 +189,55 @@ fun TopBar(title: String, onBack: () -> Unit) {
     }
 }
 
+/** Gợi ý: thêm lần lượt 3, 4, 5, 6 số 0 vào sau số đã nhập (nhập 2 -> 2.000, 20.000, 200.000, 2.000.000). */
+fun suggestAmounts(typed: Long): List<Long> {
+    if (typed <= 0) return emptyList()
+    return listOf(1_000L, 10_000L, 100_000L, 1_000_000L)
+        .filter { typed <= 999_999_999_999L / it }
+        .map { typed * it }
+}
+
 @Composable
 fun MoneyField(label: String, value: String, big: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onChange(it.filter(Char::isDigit).take(12)) },
-        label = { Text(label) },
-        suffix = { Text("₫") },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        supportingText = { if (value.isNotEmpty()) Text(money(value.toLong())) },
-        textStyle = LocalTextStyle.current.copy(
-            fontSize = if (big) 22.sp else 16.sp,
-            fontWeight = if (big) FontWeight.Bold else FontWeight.Normal,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { onChange(it.filter(Char::isDigit).take(12)) },
+            label = { Text(label) },
+            suffix = { Text("₫") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            supportingText = { if (value.isNotEmpty()) Text(money(value.toLong())) },
+            textStyle = LocalTextStyle.current.copy(
+                fontSize = if (big) 22.sp else 16.sp,
+                fontWeight = if (big) FontWeight.Bold else FontWeight.Normal,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+        )
+        val tips = suggestAmounts(value.toLongOrNull() ?: 0L)
+        if (tips.isNotEmpty()) {
+            tips.chunked(2).forEach { rowTips ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowTips.forEach { t ->
+                        Box(
+                            Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp))
+                                .background(Color(0xFFDCEDE8))
+                                .border(1.dp, Color(0xFFB9DFD3), RoundedCornerShape(20.dp))
+                                .clickable(role = Role.Button, onClickLabel = "Chọn ${money(t)}") { onChange(t.toString()) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                money(t).removeSuffix(" ₫"), color = Color(0xFF0B4A40),
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                            )
+                        }
+                    }
+                    if (rowTips.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
 }
 
 @Composable
