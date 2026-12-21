@@ -256,7 +256,7 @@ fun MainScreen(vm: GoalsVM, onAdjust: () -> Unit, onHistory: () -> Unit, onAdd: 
     var completing by remember { mutableStateOf<Goal?>(null) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Header(vm.balance, onAdjust, onHistory)
+            Header(vm.balance, vm.active.sumOf { it.target }, vm.active.size, onAdjust, onHistory)
             Spacer(Modifier.height(8.dp))
             Tabs(tab, vm.active.size, vm.done.size) { tab = it }
             if (tab == 0) ActiveList(vm, Modifier.weight(1f), onEdit) { completing = it }
@@ -272,32 +272,50 @@ fun MainScreen(vm: GoalsVM, onAdjust: () -> Unit, onHistory: () -> Unit, onAdd: 
 }
 
 @Composable
-fun Header(balance: Long, onAdjust: () -> Unit, onHistory: () -> Unit) {
+fun Header(balance: Long, total: Long, count: Int, onAdjust: () -> Unit, onHistory: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF0B4A40), Teal, Teal2)))
     ) {
-        Row(
-            Modifier.fillMaxWidth().statusBarsPadding().padding(20.dp, 24.dp, 20.dp, 22.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                Modifier.clickable(role = Role.Button, onClickLabel = "Thay đổi số tiền hiện có", onClick = onAdjust),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(20.dp, 24.dp, 20.dp, 20.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
             ) {
-                Text("Số tiền hiện có", color = Color.White, fontSize = 14.sp)
-                Text(money(balance), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                Box(Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.2f)).padding(12.dp, 5.dp)) {
-                    Text("Chạm để thay đổi", color = Color.White, fontSize = 13.sp)
+                Column(
+                    Modifier.clickable(role = Role.Button, onClickLabel = "Thay đổi số tiền hiện có", onClick = onAdjust),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("Số tiền hiện có", color = Color.White, fontSize = 14.sp)
+                    Text(money(balance), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.2f)).padding(12.dp, 5.dp)) {
+                        Text("Chạm để thay đổi", color = Color.White, fontSize = 13.sp)
+                    }
+                }
+                Box(
+                    Modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Button, onClick = onHistory).padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text("Lịch sử", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+            }
+            if (count > 0) {
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.15f)).padding(14.dp, 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column {
+                        Text("Tổng cần đạt · $count mục tiêu", color = Color.White, fontSize = 12.sp)
+                        Text(money(total), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("Còn thiếu", color = Color.White, fontSize = 12.sp)
+                        Text(money((total - balance).coerceAtLeast(0L)), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
-            Box(
-                Modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(18.dp))
-                    .clickable(role = Role.Button, onClick = onHistory).padding(horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text("Lịch sử", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
